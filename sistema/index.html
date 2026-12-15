@@ -98,7 +98,7 @@ label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
   <p class="note">O vencimento é o próximo dia que o cliente precisa pagar. Um dia antes e no dia, o painel dele mostra o aviso; no dia seguinte sem pagamento, bloqueia.</p>
   <div class="fg">
     <label class="w">Nome da loja<input id="cNome" required></label>
-    <label>Pasta no GitHub (endereço)<input id="cId" required pattern="[a-z0-9]+" placeholder="ex.: queirozsushi"></label>
+    <label>Link do painel ou do cardápio<input id="cId" required placeholder="cole o link, ex.: meucardapiodigital.github.io/queirozsushi/painel.html"></label>
     <label>Mensalidade (R$)<input id="cMen" type="number" step="0.01" min="0" required></label>
     <label>Próximo vencimento<input id="cVen" type="date" required></label>
     <label>Observação<input id="cObs" placeholder="opcional"></label>
@@ -156,7 +156,7 @@ function render(){
   $('kpis').innerHTML=[['Clientes',C.length,''],['Receita mensal',brl(rec),'hl'],['Vencendo (hoje/amanhã)',av.length,''],['Bloqueados',bl.length,bl.length?'al':'']].map(([a,b,k])=>`<div class="kpi ${k}"><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
   const L=C.filter(c=>!q||(c.nome+' '+c.id).toLowerCase().includes(q)).sort((a,b)=>situ(b).o-situ(a).o||String(a.vencimento).localeCompare(b.vencimento));
   $('list').innerHTML=L.map(c=>{const s=situ(c);return `<article class="card">
-    <div><h3>${esc(c.nome)}</h3><div class="id">${esc(c.id)}</div><span class="st ${s.k}">${esc(s.t)}</span></div>
+    <div><h3>${esc(c.nome)}</h3><div class="id"><a href="https://meucardapiodigital.github.io/${esc(c.id)}/painel.html" target="_blank" rel="noopener" style="color:var(--pl)">Painel ↗</a> · <a href="https://meucardapiodigital.github.io/${esc(c.id)}/" target="_blank" rel="noopener" style="color:var(--pl)">Cardápio ↗</a></div><span class="st ${s.k}">${esc(s.t)}</span></div>
     <div class="inf"><div>Mensalidade <b>${esc(brl(c.mensalidade))}</b></div><div>Vencimento <b>${esc(br(c.vencimento))}</b></div>${c.ultimoPagamento?`<div>Último pagamento <b>${esc(br(c.ultimoPagamento))}</b></div>`:''}</div>
     <div class="acts"><button class="btn sm ok" type="button" data-rec="${esc(c.id)}">✓ Recebi o pagamento</button>
       ${c.bloqueado?`<button class="btn sm" type="button" data-lib="${esc(c.id)}">Liberar</button>`:`<button class="btn sm bad" type="button" data-blq="${esc(c.id)}">Bloquear</button>`}
@@ -198,13 +198,13 @@ $('q').addEventListener('input',render);
 
 /* cliente */
 function abreC(c){editing=c||null;$('cT').textContent=c?'Editar cliente':'Novo cliente';
-  $('cNome').value=c?.nome||'';$('cId').value=c?.id||'';$('cId').disabled=!!c;$('cMen').value=c?.mensalidade??99.9;$('cVen').value=c?.vencimento||'';$('cObs').value=c?.obs||'';
+  $('cNome').value=c?.nome||'';$('cId').value=c?`meucardapiodigital.github.io/${c.id}/painel.html`:'';$('cId').disabled=!!c;$('cMen').value=c?.mensalidade??99.9;$('cVen').value=c?.vencimento||'';$('cObs').value=c?.obs||'';
   $('cDel').hidden=!c;$('cDel').textContent='Excluir';$('cDel').dataset.arm='';
   $('cHist').innerHTML=c&&(c.pagamentos||[]).length?'<b style="color:var(--ink)">Pagamentos recebidos</b>'+[...c.pagamentos].reverse().map(p=>`<div><span>${esc(br(p.em))} · ref. ${esc(br(p.referente))}</span><span>${esc(brl(p.valor))}</span></div>`).join(''):'';
   $('ovC').classList.add('open');$('cNome').focus()}
 $('bNovo').onclick=()=>abreC();
-$('fC').addEventListener('submit',async e=>{e.preventDefault();const id=(editing?editing.id:$('cId').value.trim().toLowerCase());
-  if(!/^[a-z0-9]+$/.test(id)){toast('A pasta só pode ter letras minúsculas e números.');return}
+$('fC').addEventListener('submit',async e=>{e.preventDefault();const raw=$('cId').value.trim().toLowerCase(), m=raw.match(/github\.io\/([a-z0-9]+)/), id=editing?editing.id:(m?m[1]:raw.replace(/[^a-z0-9]/g,''));
+  if(!/^[a-z0-9]+$/.test(id)){toast('Não reconheci o link. Cole o link do painel ou do cardápio da loja.');return}
   if(!editing&&pegar(id)){toast('Esse cliente já existe.');return}
   const d={nome:$('cNome').value.trim(),mensalidade:+$('cMen').value||0,vencimento:$('cVen').value,obs:$('cObs').value.trim(),formas:CFG.formas||[],recebedor:CFG.recebedor||'Lima Tech',contato:CFG.contato||''};
   try{if(editing)await col.doc(id).update(d);else await col.doc(id).set({...d,bloqueado:false,pagamentos:[],criadoEm:hoje()});$('ovC').classList.remove('open');toast('Cliente salvo.')}
