@@ -46,6 +46,14 @@ label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
 .st.ok{background:#173a2c;color:var(--ok)}.st.av{background:#3a2c14;color:var(--warn)}.st.bl{background:#3d1a22;color:var(--bad)}
 .inf{font-size:13.5px;color:var(--mut)}.inf b{color:var(--ink);font-weight:600}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--s1);font-weight:600;color:var(--mut)}.tab.on{background:var(--p);border-color:var(--p);color:#0b0a10}.tab em{font-style:normal;margin-left:6px;opacity:.75}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.seg button{min-height:40px;padding:0 14px;border:0;background:var(--s1);color:var(--mut);font-weight:600}.seg button.on{background:var(--s3);color:var(--ink)}
+.lo{width:52px;height:52px;border-radius:14px;background:#fff;flex:none;display:grid;place-items:center;overflow:hidden}.lo img{width:100%;height:100%;object-fit:contain;display:block}.lo span{color:#241b45;font:700 18px "Space Grotesk",sans-serif}
+.nm{display:flex;align-items:center;gap:12px}
+.list.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.list.grid .card{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;gap:10px;padding:18px 14px}
+.list.grid .nm{flex-direction:column;gap:10px}.list.grid .lo{width:96px;height:96px;border-radius:24px}.list.grid .acts{justify-content:center}.list.grid .inf{text-align:center}
+.pz{font-size:13.5px;color:var(--mut)}.pz b{color:var(--ink)}
 .empty{color:var(--dim);text-align:center;padding:30px 10px;background:var(--s1);border:1px dashed var(--line);border-radius:16px}
 /* modal */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(5,4,10,.72);display:none;place-items:center;padding:16px}.ov.open{display:grid}
@@ -88,7 +96,7 @@ label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
   <main class="wrap">
     <section class="hero"><h1 id="head">Carregando…</h1><p id="subh"></p></section>
     <section class="kpis" id="kpis"></section>
-    <div class="bar"><h2>Clientes</h2><input id="q" type="search" placeholder="Buscar cliente" style="max-width:280px"></div>
+    <div class="bar"><div class="tabs" role="tablist"><button class="tab on" type="button" data-tab="cli">Clientes<em id="nCli">0</em></button><button class="tab" type="button" data-tab="pro">Prospecção<em id="nPro">0</em></button></div><span class="sp"></span><div class="seg" aria-label="Visualização"><button type="button" data-vis="grid">Miniaturas</button><button type="button" data-vis="lista">Lista</button></div><input id="q" type="search" placeholder="Buscar" style="max-width:240px"></div>
     <section class="list" id="list"></section>
   </main>
 </div>
@@ -102,9 +110,24 @@ label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
     <label>Mensalidade (R$)<input id="cMen" type="number" step="0.01" min="0" required></label>
     <label>Próximo vencimento<input id="cVen" type="date" required></label>
     <label>Observação<input id="cObs" placeholder="opcional"></label>
+    <label class="w">Logo (link da imagem)<input id="cLogo" placeholder="em branco = logo da pasta img/logo.jpg da loja"></label>
   </div>
   <div class="hist" id="cHist"></div>
   <div class="mf"><button class="btn bad" type="button" id="cDel">Excluir</button><span class="sp"></span><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
+</form></div>
+
+<div class="ov" id="ovR"><form class="modal" id="fR">
+  <h2 id="rT">Prospecção</h2>
+  <p class="note">Cliente em análise: ainda não fechou. Quando fechar, toque em “Fechar contrato” e ele passa para Clientes.</p>
+  <div class="fg">
+    <label class="w">Nome do estabelecimento<input id="rNome" required></label>
+    <label>WhatsApp<input id="rTel" inputmode="tel" placeholder="(92) 9…"></label>
+    <label>Mensalidade proposta (R$)<input id="rMen" type="number" step="0.01" min="0"></label>
+    <label class="w">Link do cardápio de demonstração (opcional)<input id="rLink" placeholder="meucardapiodigital.github.io/…"></label>
+    <label class="w">Logo (link da imagem, opcional)<input id="rLogo"></label>
+    <label class="w">Anotações<textarea id="rObs" rows="2"></textarea></label>
+  </div>
+  <div class="mf"><button class="btn bad" type="button" id="rDel">Excluir</button><span class="sp"></span><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
 </form></div>
 
 <div class="ov" id="ovP"><form class="modal" id="fP">
@@ -138,7 +161,7 @@ const ADM='lucas.bomnegocio99@gmail.com';
 const app=firebase.initializeApp({apiKey:"AIzaSyDEJS-Or6d5r_jW1msG9C1PUXRvMVGOKG8",authDomain:"meucardapiodigital-ce935.firebaseapp.com",projectId:"meucardapiodigital-ce935",storageBucket:"meucardapiodigital-ce935.firebasestorage.app",messagingSenderId:"659762312330",appId:"1:659762312330:web:d195feea3b68c573822973"},'limatech');
 const auth=app.auth(), db=app.firestore(), col=db.collection('cobranca');
 auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
-let C=[], CFG={formas:[],recebedor:'Lima Tech',contato:''}, stop=[], editing=null;
+let C=[], P=[], CFG={formas:[],recebedor:'Lima Tech',contato:''}, stop=[], editing=null;
 
 /* situação de cada cliente */
 function situ(c){ if(c.bloqueado) return {k:'bl',t:'Bloqueado por você',o:3};
@@ -148,20 +171,41 @@ function situ(c){ if(c.bloqueado) return {k:'bl',t:'Bloqueado por você',o:3};
   if(f===1) return {k:'av',t:'Vence amanhã · aviso na tela',o:1};
   return {k:'ok',t:`Em dia · faltam ${f} dias`,o:0}; }
 
+let TAB='cli', VIS='grid', fromP=null;
+try{VIS=localStorage.getItem('lt_vis')||'grid'}catch(e){}
+const slug=link=>{const m=String(link||'').toLowerCase().match(/github\.io\/([a-z0-9]+)/);return m?m[1]:''};
+const ini=n=>String(n||'?').split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const logoSrc=c=>c.logo||(!c.id.startsWith('p_')?`https://meucardapiodigital.github.io/${c.id}/img/logo.jpg`:(slug(c.link)?`https://meucardapiodigital.github.io/${slug(c.link)}/img/logo.jpg`:''));
+const logo=c=>{const s=logoSrc(c);return `<span class="lo" data-ini="${esc(ini(c.nome))}">${s?`<img src="${esc(s)}" alt="" loading="lazy">`:`<span>${esc(ini(c.nome))}</span>`}</span>`};
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.parentElement&&i.parentElement.classList.contains('lo')){const s=document.createElement('span');s.textContent=i.parentElement.dataset.ini||'?';i.replaceWith(s)}},true);
 function render(){
   const q=$('q').value.trim().toLowerCase();
-  const rec=C.reduce((s,c)=>s+(+c.mensalidade||0),0), bl=C.filter(c=>situ(c).k==='bl'), av=C.filter(c=>situ(c).k==='av');
+  const rec=C.reduce((s,c)=>s+(+c.mensalidade||0),0), bl=C.filter(c=>situ(c).k==='bl'), av=C.filter(c=>situ(c).k==='av'), pot=P.reduce((s,c)=>s+(+c.mensalidade||0),0);
   $('head').innerHTML=`<b>${esc(brl(rec))}</b> por mês em mensalidades`;
-  $('subh').textContent=`${C.length} ${C.length===1?'cliente':'clientes'} no sistema · ${bl.length} bloqueado${bl.length===1?'':'s'} · ${av.length} com vencimento hoje ou amanhã`;
-  $('kpis').innerHTML=[['Clientes',C.length,''],['Receita mensal',brl(rec),'hl'],['Vencendo (hoje/amanhã)',av.length,''],['Bloqueados',bl.length,bl.length?'al':'']].map(([a,b,k])=>`<div class="kpi ${k}"><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
-  const L=C.filter(c=>!q||(c.nome+' '+c.id).toLowerCase().includes(q)).sort((a,b)=>situ(b).o-situ(a).o||String(a.vencimento).localeCompare(b.vencimento));
+  $('subh').textContent=`${C.length} ${C.length===1?'cliente':'clientes'} · ${bl.length} bloqueado${bl.length===1?'':'s'} · ${av.length} vencendo hoje ou amanhã · ${P.length} em prospecção`;
+  $('kpis').innerHTML=[['Clientes',C.length,''],['Receita mensal',brl(rec),'hl'],['Em prospecção',`${P.length} · ${brl(pot)}`,''],['Bloqueados',bl.length,bl.length?'al':'']].map(([a,b,k])=>`<div class="kpi ${k}"><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
+  $('nCli').textContent=C.length;$('nPro').textContent=P.length;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
+  document.querySelectorAll('[data-vis]').forEach(b=>b.classList.toggle('on',b.dataset.vis===VIS));
+  $('bNovo').textContent=TAB==='cli'?'＋ Cliente':'＋ Prospecção';
+  $('list').classList.toggle('grid',VIS==='grid');
+  const has=c=>!q||(c.nome+' '+c.id+' '+(c.tel||'')).toLowerCase().includes(q);
+  if(TAB==='pro'){
+    $('list').innerHTML=P.filter(has).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR')).map(c=>`<article class="card">
+      <div class="nm">${logo(c)}<div><h3>${esc(c.nome)}</h3><span class="st av">Em análise</span></div></div>
+      <div class="pz">${c.tel?`<div>WhatsApp <b>${esc(c.tel)}</b></div>`:''}${c.mensalidade?`<div>Proposta <b>${esc(brl(c.mensalidade))}</b>/mês</div>`:''}${c.link?`<div><a href="${esc(/^https?:/.test(c.link)?c.link:'https://'+c.link)}" target="_blank" rel="noopener" style="color:var(--pl)">Ver demonstração ↗</a></div>`:''}${c.obs?`<div>${esc(c.obs)}</div>`:''}</div>
+      <div class="acts"><button class="btn sm ok" type="button" data-fch="${esc(c.id)}">Fechar contrato →</button><button class="btn sm" type="button" data-edp="${esc(c.id)}">Editar</button></div></article>`).join('')||`<p class="empty">${q?'Nada encontrado':'Nenhum cliente em prospecção. Toque em “＋ Prospecção”.'}</p>`;
+    return }
+  const L=C.filter(has).sort((a,b)=>situ(b).o-situ(a).o||String(a.vencimento).localeCompare(b.vencimento));
   $('list').innerHTML=L.map(c=>{const s=situ(c);return `<article class="card">
-    <div><h3>${esc(c.nome)}</h3><div class="id"><a href="https://meucardapiodigital.github.io/${esc(c.id)}/painel.html" target="_blank" rel="noopener" style="color:var(--pl)">Painel ↗</a> · <a href="https://meucardapiodigital.github.io/${esc(c.id)}/" target="_blank" rel="noopener" style="color:var(--pl)">Cardápio ↗</a></div><span class="st ${s.k}">${esc(s.t)}</span></div>
+    <div class="nm">${logo(c)}<div><h3>${esc(c.nome)}</h3><div class="id"><a href="https://meucardapiodigital.github.io/${esc(c.id)}/painel.html" target="_blank" rel="noopener" style="color:var(--pl)">Painel ↗</a> · <a href="https://meucardapiodigital.github.io/${esc(c.id)}/" target="_blank" rel="noopener" style="color:var(--pl)">Cardápio ↗</a></div><span class="st ${s.k}">${esc(s.t)}</span></div></div>
     <div class="inf"><div>Mensalidade <b>${esc(brl(c.mensalidade))}</b></div><div>Vencimento <b>${esc(br(c.vencimento))}</b></div>${c.ultimoPagamento?`<div>Último pagamento <b>${esc(br(c.ultimoPagamento))}</b></div>`:''}</div>
     <div class="acts"><button class="btn sm ok" type="button" data-rec="${esc(c.id)}">✓ Recebi o pagamento</button>
       ${c.bloqueado?`<button class="btn sm" type="button" data-lib="${esc(c.id)}">Liberar</button>`:`<button class="btn sm bad" type="button" data-blq="${esc(c.id)}">Bloquear</button>`}
       <button class="btn sm" type="button" data-ed="${esc(c.id)}">Editar</button></div></article>`}).join('')||`<p class="empty">${q?'Nenhum cliente encontrado':'Nenhum cliente ainda. Toque em “＋ Cliente”.'}</p>`;
 }
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tab]'),v=e.target.closest('[data-vis]');
+  if(a){TAB=a.dataset.tab;render()} if(v){VIS=v.dataset.vis;try{localStorage.setItem('lt_vis',VIS)}catch(x){}render()}});
 
 /* login */
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='';$('bEntrar').disabled=true;
@@ -169,11 +213,11 @@ $('fLogin').addEventListener('submit',async e=>{e.preventDefault();$('lErr').tex
   catch(err){$('lErr').textContent=/wrong-password|invalid-credential|invalid-login/.test(err.code||'')?'E-mail ou senha incorretos.':err.code==='auth/user-not-found'?'Este e-mail ainda não tem conta no Firebase.':'Não foi possível entrar ('+(err.code||'erro')+').'}
   $('bEntrar').disabled=false;$('lSenha').value=''});
 $('bSair').onclick=()=>auth.signOut();
-auth.onAuthStateChanged(u=>{stop.forEach(f=>f());stop=[];C=[];
+auth.onAuthStateChanged(u=>{stop.forEach(f=>f());stop=[];C=[];P=[];
   if(!u){$('app').hidden=true;$('login').hidden=false;return}
   if(u.email!==ADM){$('lErr').textContent='Esta conta não é a do administrador.';auth.signOut();return}
   $('login').hidden=true;$('app').hidden=false;render();
-  stop.push(col.onSnapshot(s=>{C=s.docs.filter(d=>d.id!=='_config').map(d=>({id:d.id,...d.data()}));const cf=s.docs.find(d=>d.id==='_config');if(cf)CFG={...CFG,...cf.data()};render()},
+  stop.push(col.onSnapshot(s=>{const D=s.docs.filter(d=>d.id!=='_config').map(d=>({id:d.id,...d.data()}));C=D.filter(d=>!d.id.startsWith('p_'));P=D.filter(d=>d.id.startsWith('p_'));const cf=s.docs.find(d=>d.id==='_config');if(cf)CFG={...CFG,...cf.data()};render()},
     err=>{$('head').textContent='Sem permissão para ler a cobrança';$('subh').textContent='Falta liberar a regra "cobranca" no Firebase ('+(err.code||'')+').'}));
 });
 
@@ -198,19 +242,37 @@ $('q').addEventListener('input',render);
 
 /* cliente */
 function abreC(c){editing=c||null;$('cT').textContent=c?'Editar cliente':'Novo cliente';
-  $('cNome').value=c?.nome||'';$('cId').value=c?`meucardapiodigital.github.io/${c.id}/painel.html`:'';$('cId').disabled=!!c;$('cMen').value=c?.mensalidade??99.9;$('cVen').value=c?.vencimento||'';$('cObs').value=c?.obs||'';
+  $('cNome').value=c?.nome||'';$('cId').value=c?`meucardapiodigital.github.io/${c.id}/painel.html`:'';$('cId').disabled=!!c;$('cMen').value=c?.mensalidade??99.9;$('cVen').value=c?.vencimento||'';$('cObs').value=c?.obs||'';$('cLogo').value=c?.logo||'';fromP=null;$('cId').placeholder='cole o link, ex.: meucardapiodigital.github.io/queirozsushi/painel.html';
   $('cDel').hidden=!c;$('cDel').textContent='Excluir';$('cDel').dataset.arm='';
   $('cHist').innerHTML=c&&(c.pagamentos||[]).length?'<b style="color:var(--ink)">Pagamentos recebidos</b>'+[...c.pagamentos].reverse().map(p=>`<div><span>${esc(br(p.em))} · ref. ${esc(br(p.referente))}</span><span>${esc(brl(p.valor))}</span></div>`).join(''):'';
   $('ovC').classList.add('open');$('cNome').focus()}
-$('bNovo').onclick=()=>abreC();
 $('fC').addEventListener('submit',async e=>{e.preventDefault();const raw=$('cId').value.trim().toLowerCase(), m=raw.match(/github\.io\/([a-z0-9]+)/), id=editing?editing.id:(m?m[1]:raw.replace(/[^a-z0-9]/g,''));
   if(!/^[a-z0-9]+$/.test(id)){toast('Não reconheci o link. Cole o link do painel ou do cardápio da loja.');return}
   if(!editing&&pegar(id)){toast('Esse cliente já existe.');return}
-  const d={nome:$('cNome').value.trim(),mensalidade:+$('cMen').value||0,vencimento:$('cVen').value,obs:$('cObs').value.trim(),formas:CFG.formas||[],recebedor:CFG.recebedor||'Lima Tech',contato:CFG.contato||''};
-  try{if(editing)await col.doc(id).update(d);else await col.doc(id).set({...d,bloqueado:false,pagamentos:[],criadoEm:hoje()});$('ovC').classList.remove('open');toast('Cliente salvo.')}
+  const d={nome:$('cNome').value.trim(),mensalidade:+$('cMen').value||0,vencimento:$('cVen').value,obs:$('cObs').value.trim(),logo:$('cLogo').value.trim(),formas:CFG.formas||[],recebedor:CFG.recebedor||'Lima Tech',contato:CFG.contato||''};
+  try{if(editing)await col.doc(id).update(d);else{const b=db.batch();b.set(col.doc(id),{...d,bloqueado:false,pagamentos:[],criadoEm:hoje(),...(fromP?{tel:fromP.tel||''}:{})});if(fromP)b.delete(col.doc(fromP.id));await b.commit()}
+    $('ovC').classList.remove('open');if(fromP){TAB='cli';render()}toast(fromP?`${d.nome} fechou! Agora está em Clientes.`:'Cliente salvo.');fromP=null}
   catch(err){toast('Não foi possível salvar ('+(err.code||'erro')+').')}});
 $('cDel').onclick=async()=>{const b=$('cDel');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirmar: tirar da cobrança';return}
   try{await col.doc(editing.id).delete();$('ovC').classList.remove('open');toast('Cliente tirado da cobrança. O painel dele volta a funcionar sem aviso.')}catch(err){toast('Não foi possível excluir.')}};
+
+/* prospecção */
+let editP=null;
+function abreR(c){editP=c||null;$('rT').textContent=c?'Editar prospecção':'Nova prospecção';
+  $('rNome').value=c?.nome||'';$('rTel').value=c?.tel||'';$('rMen').value=c?.mensalidade??99.9;$('rLink').value=c?.link||'';$('rLogo').value=c?.logo||'';$('rObs').value=c?.obs||'';
+  $('rDel').hidden=!c;$('rDel').textContent='Excluir';$('rDel').dataset.arm='';$('ovR').classList.add('open');$('rNome').focus()}
+$('bNovo').onclick=()=>TAB==='pro'?abreR():abreC();
+$('fR').addEventListener('submit',async e=>{e.preventDefault();
+  const d={nome:$('rNome').value.trim(),tel:$('rTel').value.trim(),mensalidade:+$('rMen').value||0,link:$('rLink').value.trim(),logo:$('rLogo').value.trim(),obs:$('rObs').value.trim(),etapa:'analise'};
+  try{if(editP)await col.doc(editP.id).update(d);else await col.doc('p_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({...d,criadoEm:hoje()});$('ovR').classList.remove('open');toast('Prospecção salva.')}
+  catch(err){toast('Não foi possível salvar ('+(err.code||'erro')+').')}});
+$('rDel').onclick=async()=>{const b=$('rDel');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirmar exclusão';return}
+  try{await col.doc(editP.id).delete();$('ovR').classList.remove('open');toast('Prospecção excluída.')}catch(err){toast('Não foi possível excluir.')}};
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fch]'),ed=e.target.closest('[data-edp]');if(!f&&!ed)return;
+  const c=P.find(x=>x.id===(f?f.dataset.fch:ed.dataset.edp));if(!c)return;
+  if(ed)return abreR(c);
+  abreC();fromP=c;$('cT').textContent='Fechar contrato: '+c.nome;$('cNome').value=c.nome;$('cMen').value=c.mensalidade||99.9;$('cLogo').value=c.logo||'';$('cObs').value=c.obs||'';
+  $('cId').value=slug(c.link)?`meucardapiodigital.github.io/${slug(c.link)}/painel.html`:'';$('cId').placeholder='link do painel da loja (obrigatório)';$('cVen').focus()});
 
 /* formas de pagamento */
 const TIPOS=['Pix','Transferência bancária','Boleto','Link de pagamento','Dinheiro','Outro'];
