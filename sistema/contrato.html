@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14101f">
+<title>Recibo · Lima Tech</title>
+<link rel="icon" href="lobo-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#e9e6f0;color:#1d1a24;font:14.5px/1.55 Inter,system-ui,sans-serif;padding:18px 12px 40px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.folha{position:relative;width:min(760px,100%);margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(30,20,60,.18)}
+.topo{display:flex;align-items:center;gap:14px;background:#14101f;padding:14px 22px}
+.topo img.lobo{width:46px;height:46px;border-radius:10px}.topo img.nome{width:132px;height:auto}
+.topo .dir{margin-left:auto;text-align:right;color:#cfc8e6;font-size:12px;line-height:1.4}.topo .dir b{color:#fff;font-size:13px}
+.faixa{height:4px;background:linear-gradient(90deg,#6d28d9,#a78bfa,#6d28d9)}
+.corpo{position:relative;padding:20px 26px 18px}
+.marca{position:absolute;inset:0;background:url(lobo-512.png) center 46%/46% no-repeat;filter:grayscale(1) invert(1) contrast(1.6);mix-blend-mode:multiply;opacity:.09;pointer-events:none}
+.corpo>*:not(.marca){position:relative}
+h1{font:700 19px/1.25 "Space Grotesk",sans-serif;margin:0 0 2px;letter-spacing:-.01em}
+.num{color:#6d6780;font-size:12.5px;margin:0 0 12px}
+.txt{margin:0 0 10px;text-align:justify}
+.valores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.valores div{border:1px solid #e4e0ec;border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.85)}
+.valores small{display:block;color:#6d6780;font-size:11.5px}.valores b{font-size:15px}
+.obs{font-size:13px;color:#4a4556;margin:0 0 10px;white-space:pre-wrap}
+.assin{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:18px;align-items:end}
+.as{text-align:center}
+.as .img{height:70px;display:flex;align-items:flex-end;justify-content:center}
+.as .img{height:84px}
+.as img{max-height:84px;max-width:100%;width:auto;height:auto}
+.as img.lucas{height:92px;max-height:92px;margin-bottom:-14px}
+.as .linha{border-top:1.5px solid #1d1a24;margin-top:4px;padding-top:4px;font-size:12.5px}
+.as .linha b{display:block;font-size:13px}.as .linha span{color:#6d6780}
+.local{color:#4a4556;font-size:13px;margin:14px 0 0;text-align:right}
+.rod{border-top:1px solid #eee;padding:8px 22px;color:#8a8399;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+/* área de assinatura (só na tela) */
+.painel{width:min(760px,100%);margin:16px auto 0;background:#fff;border-radius:14px;padding:18px;box-shadow:0 6px 24px rgba(30,20,60,.12)}
+.painel h2{font:700 17px "Space Grotesk",sans-serif;margin:0 0 4px}.painel p{margin:0 0 12px;color:#4a4556}
+.campos{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+label{display:grid;gap:4px;font-size:12.5px;color:#6d6780}
+input{min-height:44px;border:1px solid #d9d4e4;border-radius:10px;padding:8px 11px;font-size:16px;background:#fff}
+.pad{margin-top:10px;border:1.5px dashed #b9a2ff;border-radius:12px;background:#faf8ff;position:relative;touch-action:none}
+.pad canvas{display:block;width:100%;height:170px;border-radius:12px}
+.pad span{position:absolute;left:0;right:0;bottom:38px;text-align:center;color:#b3aac9;pointer-events:none;font-size:13px}
+.pad i{position:absolute;left:8%;right:8%;bottom:30px;border-top:1px solid #d6cdee;pointer-events:none}
+.bts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bt{min-height:46px;border-radius:12px;border:1px solid #d9d4e4;background:#fff;font-weight:600;padding:0 16px}
+.bt.p{background:#6d28d9;border-color:#6d28d9;color:#fff;flex:1}.bt.p:disabled{opacity:.5}
+.ok{background:#e9f8f0;color:#17643f;border-radius:12px;padding:12px 14px;font-weight:600}
+.err{color:#b4232f;font-size:13.5px;min-height:18px;margin:8px 0 0}
+.msg{width:min(760px,100%);margin:40px auto;text-align:center;color:#4a4556}
+@media(max-width:560px){.corpo{padding:16px 16px 14px}.valores{grid-template-columns:1fr 1fr}.assin{gap:14px}.as img.lucas{height:66px;margin-bottom:-8px}.campos{grid-template-columns:1fr}.topo img.nome{width:104px}.topo{padding:12px 14px}}
+@page{size:A4;margin:10mm}
+@media print{body{background:#fff;padding:0}.folha{box-shadow:none;border-radius:0;width:100%;border:1px solid #ddd}.painel,.noprint{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<p class="msg" id="carregando">Carregando o recibo…</p>
+
+<article class="folha" id="folha" hidden>
+  <header class="topo">
+    <img class="lobo" src="lobo-192.png" alt="" width="46" height="46">
+    <img class="nome" src="limatech-nome.webp" alt="Lima Tech" width="560" height="161">
+    <div class="dir"><b>Lima Tech</b><br>Cardápio digital e painel de pedidos<br><span id="emitente"></span></div>
+  </header>
+  <div class="faixa"></div>
+  <section class="corpo">
+    <div class="marca"></div>
+    <h1>Recibo de implantação e adesão ao sistema</h1>
+    <p class="num" id="num"></p>
+    <p class="txt" id="t1"></p>
+    <div class="valores" id="valores"></div>
+    <p class="txt" id="t2"></p>
+    <p class="obs" id="obs" hidden></p>
+    <p class="local" id="local"></p>
+    <div class="assin">
+      <div class="as"><div class="img"><img class="lucas" src="assinatura-lucas.png" alt="Assinatura de Lucas Farias Lima" width="700" height="343"></div>
+        <div class="linha"><b>Lucas Farias Lima</b><span>Lima Tech</span></div></div>
+      <div class="as"><div class="img" id="asCli"></div>
+        <div class="linha"><b id="cliNome">Assinatura do cliente</b><span id="cliDoc"></span></div></div>
+    </div>
+  </section>
+  <footer class="rod"><span id="rodA"></span><span id="rodB"></span></footer>
+</article>
+
+<section class="painel" id="assinar" hidden>
+  <h2>Assine aqui</h2>
+  <p>Confira o recibo acima, preencha seus dados e assine com o dedo (ou o mouse) no quadro.</p>
+  <div class="campos">
+    <label>Nome completo do responsável<input id="aNome" autocomplete="name" required></label>
+    <label>CPF ou CNPJ<input id="aDoc" inputmode="numeric" placeholder="opcional"></label>
+  </div>
+  <div class="pad" id="pad"><canvas id="cv"></canvas><i></i><span>assine aqui</span></div>
+  <div class="bts"><button class="bt" type="button" id="bLimpa">Limpar</button><button class="bt p" type="button" id="bAssina">Assinar recibo</button></div>
+  <p class="err" id="aErr"></p>
+</section>
+
+<section class="painel noprint" id="pronto" hidden>
+  <div class="ok" id="prontoTxt">✓ Recibo assinado.</div>
+  <div class="bts"><button class="bt p" type="button" id="bPdf">Baixar PDF / imprimir</button><button class="bt" type="button" id="bLink">Copiar link</button></div>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const br=iso=>{const p=String(iso||'').split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:''};
+const quando=t=>{if(!t)return null;const d=t.toDate?t.toDate():new Date(t);return isNaN(d)?null:d};
+const dataHora=d=>d.toLocaleString('pt-BR',{timeZone:'America/Manaus',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const porExtenso=iso=>{const p=String(iso||'').split('-').map(Number);return p.length===3?`${p[2]} de ${MES[p[1]-1]} de ${p[0]}`:''};
+/* valor por extenso (reais e centavos) */
+function extenso(v){v=Math.round((Number(v)||0)*100);const r=Math.floor(v/100),c=v%100;
+  const U=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'],
+  D=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],
+  C=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  const ate999=n=>{if(n===0)return'';if(n===100)return'cem';const c_=Math.floor(n/100),r_=n%100,p=[];if(c_)p.push(C[c_]);
+    if(r_<20){if(r_)p.push(U[r_])}else{p.push(D[Math.floor(r_/10)]+(r_%10?' e '+U[r_%10]:''))}return p.join(' e ')};
+  const num=n=>{if(n===0)return'zero';const m=Math.floor(n/1e6),k=Math.floor(n%1e6/1000),u=n%1000,p=[];
+    if(m)p.push(m===1?'um milhão':ate999(m)+' milhões');if(k)p.push(k===1?'mil':ate999(k)+' mil');if(u)p.push(ate999(u));
+    return p.join((u&&u<100||u%100===0&&u)?' e ':' ').replace(/ +/g,' ')};
+  let s='';if(r)s=num(r)+(r===1?' real':(r%1e6===0?' de reais':' reais'));if(c)s+=(r?' e ':'')+num(c)+(c===1?' centavo':' centavos');return s||'zero real'}
+
+const app=firebase.initializeApp({apiKey:"AIzaSyDEJS-Or6d5r_jW1msG9C1PUXRvMVGOKG8",authDomain:"meucardapiodigital-ce935.firebaseapp.com",projectId:"meucardapiodigital-ce935",storageBucket:"meucardapiodigital-ce935.firebasestorage.app",messagingSenderId:"659762312330",appId:"1:659762312330:web:d195feea3b68c573822973"},'limatech-recibo');
+const db=app.firestore();
+const id=new URLSearchParams(location.search).get('r')||'';
+const ref=/^[A-Za-z0-9]{12,40}$/.test(id)?db.collection('contratos').doc(id):null;
+let R=null;
+
+function desenha(){
+  const r=R, pago=r.implStatus==='pago';
+  $('emitente').textContent=r.emitenteDoc?`CNPJ ${r.emitenteDoc}`:'';
+  $('num').textContent=`Nº ${r.numero||'—'} · emitido em ${br(r.emitidoEm)}`;
+  $('t1').innerHTML=pago
+    ? `Recebi de <b>${esc(r.loja)}</b> a importância de <b>${esc(brl(r.implantacao))}</b> (${esc(extenso(r.implantacao))}), referente à <b>implantação do sistema Lima Tech</b> (cardápio digital e painel de pedidos), paga em <b>${esc(br(r.implData))}</b>${r.formaPag?` via ${esc(r.formaPag)}`:''}.`
+    : `<b>${esc(r.loja)}</b> contrata a <b>implantação do sistema Lima Tech</b> (cardápio digital e painel de pedidos) no valor de <b>${esc(brl(r.implantacao))}</b> (${esc(extenso(r.implantacao))}), a ser pago em <b>${esc(br(r.implData))}</b>${r.formaPag?` via ${esc(r.formaPag)}`:''}.`;
+  $('valores').innerHTML=[['Implantação',brl(r.implantacao)+(pago?' · paga':' · a pagar')],['Mensalidade',brl(r.mensalidade)],['Vencimento',r.vencimento?`todo dia ${Number(r.vencimento.split('-')[2])}`:'—']]
+    .map(([a,b])=>`<div><small>${a}</small><b>${esc(b)}</b></div>`).join('');
+  $('t2').innerHTML=`A partir da implantação, o uso do sistema tem mensalidade de <b>${esc(brl(r.mensalidade))}</b>, com primeiro vencimento em <b>${esc(br(r.vencimento))}</b>. O painel avisa um dia antes e no dia do vencimento; sem pagamento, fica bloqueado a partir do dia seguinte até a confirmação.`;
+  $('obs').hidden=!r.obs;$('obs').textContent=r.obs||'';
+  $('local').textContent=`Manaus, ${porExtenso(r.emitidoEm)}.`;
+  const ass=quando(r.assinadoEm);
+  if(ass&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(r.assinatura||'')){
+    $('asCli').innerHTML=`<img src="${r.assinatura}" alt="Assinatura de ${esc(r.assinanteNome)}">`;
+    $('cliNome').textContent=r.assinanteNome||r.loja;$('cliDoc').textContent=(r.assinanteDoc?r.assinanteDoc+' · ':'')+r.loja;
+    $('rodA').textContent=`Assinado digitalmente em ${dataHora(ass)} (horário de Manaus)`;
+  } else {$('asCli').innerHTML='';$('cliNome').textContent='Assinatura do cliente';$('cliDoc').textContent=r.loja;$('rodA').textContent='Aguardando assinatura do cliente'}
+  $('rodB').textContent=`Lima Tech · ${location.host}${location.pathname.replace(/[^/]*$/,'')} · código ${id.slice(0,8)}`;
+  document.title=`Recibo ${r.numero||''} · ${r.loja} · Lima Tech`;
+  $('folha').hidden=false;$('carregando').hidden=true;
+  $('assinar').hidden=!!ass;$('pronto').hidden=!ass;
+  if(ass)$('prontoTxt').textContent=`✓ Recibo assinado por ${r.assinanteNome||r.loja}. Guarde o PDF ou este link: a via da Lima Tech fica salva no sistema.`;
+  else requestAnimationFrame(ajusta);
+}
+
+/* quadro de assinatura */
+const cv=$('cv'),ctx=cv.getContext('2d');let riscou=false,desen=false,ult=null;
+function ajusta(){const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);ctx.setTransform(k,0,0,k,0,0);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1d1a40';riscou=false}
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{desen=true;ult=pt(e);cv.setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(ult.x,ult.y,1.1,0,7);ctx.fillStyle=ctx.strokeStyle;ctx.fill();e.preventDefault()});
+cv.addEventListener('pointermove',e=>{if(!desen)return;const p=pt(e);ctx.beginPath();ctx.moveTo(ult.x,ult.y);ctx.lineTo(p.x,p.y);ctx.stroke();ult=p;riscou=true;e.preventDefault()});
+['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{desen=false}));
+window.addEventListener('resize',()=>{if(!riscou)ajusta()});
+$('bLimpa').onclick=ajusta;
+/* recorta a assinatura e gera um PNG pequeno */
+function png(){const w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<=x0)return'';const m=8,sx=Math.max(0,x0-m),sy=Math.max(0,y0-m),sw=Math.min(w,x1+m)-sx,sh=Math.min(h,y1+m)-sy,esc_=Math.min(1,500/sw,160/sh);
+  const o=document.createElement('canvas');o.width=Math.round(sw*esc_);o.height=Math.round(sh*esc_);o.getContext('2d').drawImage(cv,sx,sy,sw,sh,0,0,o.width,o.height);return o.toDataURL('image/png')}
+$('bAssina').onclick=async()=>{$('aErr').textContent='';const nome=$('aNome').value.trim(),doc=$('aDoc').value.trim();
+  if(nome.length<3){$('aErr').textContent='Escreva o nome completo do responsável.';$('aNome').focus();return}
+  if(!riscou){$('aErr').textContent='Assine no quadro antes de confirmar.';return}
+  const a=png();if(!a){$('aErr').textContent='Assine no quadro antes de confirmar.';return}
+  $('bAssina').disabled=true;$('bAssina').textContent='Salvando…';
+  try{await ref.update({assinatura:a,assinanteNome:nome.slice(0,120),assinanteDoc:doc.slice(0,30),assinadoEm:firebase.firestore.FieldValue.serverTimestamp()})}
+  catch(e){$('aErr').textContent='Não foi possível salvar a assinatura ('+(e.code||'erro')+'). Tente de novo.';$('bAssina').disabled=false;$('bAssina').textContent='Assinar recibo'}};
+$('bPdf').onclick=()=>window.print();
+$('bLink').onclick=()=>{try{navigator.clipboard.writeText(location.href).then(()=>{$('bLink').textContent='Copiado ✓'})}catch(e){prompt('Copie o link:',location.href)}};
+
+if(!ref){$('carregando').textContent='Link de recibo inválido. Peça um novo link à Lima Tech.'}
+else ref.onSnapshot(d=>{if(!d.exists){$('carregando').textContent='Este recibo não existe mais. Fale com a Lima Tech.';$('folha').hidden=true;return}R=d.data();desenha()},
+  e=>{$('carregando').textContent='Não foi possível abrir o recibo ('+(e.code||'erro')+').'});
+}
+</script>
+</body>
+</html>
