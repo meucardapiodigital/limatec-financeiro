@@ -65,6 +65,18 @@ label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
 .mf{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.mf .sp{flex:1}
 .hist{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:13.5px;color:var(--mut)}.hist div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--s3);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;display:none}
+/* financeiro */
+.finbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.finbar b{font:700 17px "Space Grotesk",sans-serif}
+.fin2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.box h3{font-size:16px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}.box h3 em{font-style:normal;color:var(--mut);font-size:14px}
+.mv{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.mv .dt{color:var(--dim);font-size:12.5px}.mv .ds b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mv .ds small{color:var(--dim);font-size:12px}
+.mv .vl{font-weight:700;white-space:nowrap}.mv .vl.e{color:var(--ok)}.mv .vl.s{color:var(--bad)}
+.cats{margin-top:10px;display:grid;gap:6px}.cats div{display:grid;grid-template-columns:120px 1fr auto;gap:8px;align-items:center;font-size:13px;color:var(--mut)}.cats i{height:8px;border-radius:99px;background:var(--bad);opacity:.7;display:block}
+.hist6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;text-align:center}.hist6 small{color:var(--dim);font-size:12px}.hist6 b{font-size:12.5px;color:var(--ok)}.hist6 b.neg{color:var(--bad)}
+.bars{height:80px;display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:4px 0}.bars i{width:14px;border-radius:4px 4px 0 0;min-height:2px}.bars i.e{background:var(--ok)}.bars i.s{background:var(--bad)}
+.list>.box{margin-top:12px}
+@media(max-width:860px){.fin2{grid-template-columns:1fr}.mv{grid-template-columns:44px minmax(0,1fr) auto}.mv .btn{grid-column:2/-1;justify-self:start}}
 @media(max-width:860px){.card{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.fg{grid-template-columns:1fr}.fp .row{grid-template-columns:1fr}.top .sub{display:none}}
 </style>
@@ -96,7 +108,7 @@ label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
   <main class="wrap">
     <section class="hero"><h1 id="head">Carregando…</h1><p id="subh"></p></section>
     <section class="kpis" id="kpis"></section>
-    <div class="bar"><div class="tabs" role="tablist"><button class="tab on" type="button" data-tab="cli">Clientes<em id="nCli">0</em></button><button class="tab" type="button" data-tab="pro">Prospecção<em id="nPro">0</em></button></div><span class="sp"></span><div class="seg" aria-label="Visualização"><button type="button" data-vis="grid">Miniaturas</button><button type="button" data-vis="lista">Lista</button></div><input id="q" type="search" placeholder="Buscar" style="max-width:240px"></div>
+    <div class="bar"><div class="tabs" role="tablist"><button class="tab on" type="button" data-tab="cli">Clientes<em id="nCli">0</em></button><button class="tab" type="button" data-tab="pro">Prospecção<em id="nPro">0</em></button><button class="tab" type="button" data-tab="fin">Financeiro</button></div><span class="sp"></span><div class="seg" id="segVis" aria-label="Visualização"><button type="button" data-vis="grid">Miniaturas</button><button type="button" data-vis="lista">Lista</button></div><input id="q" type="search" placeholder="Buscar" style="max-width:240px"></div>
     <section class="list" id="list"></section>
   </main>
 </div>
@@ -139,6 +151,22 @@ label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
   <div class="mf"><button class="btn bad" type="button" id="rDel">Excluir</button><span class="sp"></span><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
 </form></div>
 
+<div class="ov" id="ovF"><form class="modal" id="fF">
+  <h2 id="fT">Lançamento</h2>
+  <p class="note" id="fNota"></p>
+  <div class="fg">
+    <label class="w">Tipo<select id="fTipo"><option value="saida">Gasto avulso (ex.: Uber, material)</option><option value="fixo">Custo fixo mensal (ex.: DAS, ferramentas)</option><option value="entrada">Entrada avulsa (outro dinheiro que entrou)</option></select></label>
+    <label class="w">Descrição<input id="fDesc" required placeholder="ex.: Uber até o Top Lanche"></label>
+    <label>Categoria<input id="fCat" list="fCats" placeholder="ex.: Deslocamento"></label>
+    <label>Valor (R$)<input id="fVal" type="number" step="0.01" min="0" required></label>
+    <label id="fDataL">Data<input id="fData" type="date"></label>
+    <label id="fDiaL" hidden>Dia do mês que paga<input id="fDia" type="number" min="1" max="31" placeholder="ex.: 20"></label>
+    <label id="fIniL" hidden>Conta a partir de<input id="fIni" type="month"></label>
+  </div>
+  <datalist id="fCats"><option>Deslocamento</option><option>Impostos (CNPJ)</option><option>Ferramentas</option><option>Material</option><option>Marketing</option><option>Alimentação</option><option>Outros</option></datalist>
+  <div class="mf"><button class="btn bad" type="button" id="fDel">Excluir</button><span class="sp"></span><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
+</form></div>
+
 <div class="ov" id="ovK"><div class="modal">
   <h2 id="kT">Recibo</h2>
   <p class="note" id="kNota"></p>
@@ -178,7 +206,8 @@ const ADM='lucas.bomnegocio99@gmail.com';
 const app=firebase.initializeApp({apiKey:"AIzaSyDEJS-Or6d5r_jW1msG9C1PUXRvMVGOKG8",authDomain:"meucardapiodigital-ce935.firebaseapp.com",projectId:"meucardapiodigital-ce935",storageBucket:"meucardapiodigital-ce935.firebasestorage.app",messagingSenderId:"659762312330",appId:"1:659762312330:web:d195feea3b68c573822973"},'limatech');
 const auth=app.auth(), db=app.firestore(), col=db.collection('cobranca');
 auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
-let C=[], P=[], K=[], CFG={formas:[],recebedor:'Lima Tech',contato:''}, stop=[], editing=null, recCli=null;
+let F=[], finErro='', MES=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus'}).format(new Date()).slice(0,7);
+let C=[], P=[], K=[],CFG={formas:[],recebedor:'Lima Tech',contato:''}, stop=[], editing=null, recCli=null;
 
 /* situação de cada cliente */
 function situ(c){ if(c.bloqueado) return {k:'bl',t:'Bloqueado por você',o:3};
@@ -204,7 +233,9 @@ function render(){
   $('nCli').textContent=C.length;$('nPro').textContent=P.length;
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
   document.querySelectorAll('[data-vis]').forEach(b=>b.classList.toggle('on',b.dataset.vis===VIS));
-  $('bNovo').textContent=TAB==='cli'?'＋ Cliente':'＋ Prospecção';
+  $('bNovo').textContent=TAB==='cli'?'＋ Cliente':TAB==='pro'?'＋ Prospecção':'＋ Lançamento';
+  $('segVis').hidden=$('q').hidden=TAB==='fin';
+  if(TAB==='fin'){$('list').classList.remove('grid');renderFin();return}
   $('list').classList.toggle('grid',VIS==='grid');
   const has=c=>!q||(c.nome+' '+c.id+' '+(c.tel||'')).toLowerCase().includes(q);
   if(TAB==='pro'){
@@ -234,8 +265,9 @@ auth.onAuthStateChanged(u=>{stop.forEach(f=>f());stop=[];C=[];P=[];
   if(!u){$('app').hidden=true;$('login').hidden=false;return}
   if(u.email!==ADM){$('lErr').textContent='Esta conta não é a do administrador.';auth.signOut();return}
   $('login').hidden=true;$('app').hidden=false;render();
+  stop.push(db.collection('financeiroLimaTech').onSnapshot(s=>{F=s.docs.map(d=>({fid:d.id,...d.data()}));finErro='';finOk=true;semente();render()},err=>{F=[];finErro=err.code||'erro';render()}));
   stop.push(db.collection('contratos').onSnapshot(s=>{K=s.docs.map(d=>({rid:d.id,...d.data()}));render();if($('ovK').classList.contains('open')&&recCli)desenhaK()},()=>{K=[]}));
-  stop.push(col.onSnapshot(s=>{const D=s.docs.filter(d=>d.id!=='_config').map(d=>({id:d.id,...d.data()}));C=D.filter(d=>!d.id.startsWith('p_'));P=D.filter(d=>d.id.startsWith('p_'));const cf=s.docs.find(d=>d.id==='_config');if(cf)CFG={...CFG,...cf.data()};render()},
+  stop.push(col.onSnapshot(s=>{const D=s.docs.filter(d=>d.id!=='_config').map(d=>({id:d.id,...d.data()}));C=D.filter(d=>!d.id.startsWith('p_'));P=D.filter(d=>d.id.startsWith('p_'));const cf=s.docs.find(d=>d.id==='_config');if(cf)CFG={...CFG,...cf.data()};cobOk=true;semente();render()},
     err=>{$('head').textContent='Sem permissão para ler a cobrança';$('subh').textContent='Falta liberar a regra "cobranca" no Firebase ('+(err.code||'')+').'}));
 });
 
@@ -280,7 +312,7 @@ let editP=null;
 function abreR(c){editP=c||null;$('rT').textContent=c?'Editar prospecção':'Nova prospecção';
   $('rNome').value=c?.nome||'';$('rTel').value=c?.tel||'';$('rMen').value=c?.mensalidade??99.9;$('rLink').value=c?.link||'';$('rLogo').value=c?.logo||'';$('rObs').value=c?.obs||'';
   $('rDel').hidden=!c;$('rDel').textContent='Excluir';$('rDel').dataset.arm='';$('ovR').classList.add('open');$('rNome').focus()}
-$('bNovo').onclick=()=>TAB==='pro'?abreR():abreC();
+$('bNovo').onclick=()=>TAB==='pro'?abreR():TAB==='fin'?abreF():abreC();
 $('fR').addEventListener('submit',async e=>{e.preventDefault();
   const d={nome:$('rNome').value.trim(),tel:$('rTel').value.trim(),mensalidade:+$('rMen').value||0,link:$('rLink').value.trim(),logo:$('rLogo').value.trim(),obs:$('rObs').value.trim(),etapa:'analise'};
   try{if(editP)await col.doc(editP.id).update(d);else await col.doc('p_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({...d,criadoEm:hoje()});$('ovR').classList.remove('open');toast('Prospecção salva.')}
@@ -292,6 +324,69 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-fch]'),ed=
   if(ed)return abreR(c);
   abreC();fromP=c;$('cT').textContent='Fechar contrato: '+c.nome;$('cNome').value=c.nome;$('cMen').value=c.mensalidade||99.9;$('cLogo').value=c.logo||'';$('cObs').value=c.obs||'';
   $('cId').value=slug(c.link)?`meucardapiodigital.github.io/${slug(c.link)}/painel.html`:'';$('cId').placeholder='link do painel da loja (obrigatório)';$('cTel').value=c.tel||'';$('cVen').focus()});
+
+/* ===================== FINANCEIRO: o que entrou e o que saiu ===================== */
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const nomeMes=m=>{const[y,mm]=m.split('-').map(Number);return `${MESES[mm-1]} ${y}`};
+const somaMes=(m,n)=>{let[y,mm]=m.split('-').map(Number);mm+=n;while(mm>12){mm-=12;y++}while(mm<1){mm+=12;y--}return `${y}-${String(mm).padStart(2,'0')}`};
+const fixoVale=(f,m)=>f.tipo==='fixo'&&(f.inicio||'0000-00')<=m&&(!f.fim||f.fim>=m);
+function movMes(m){
+  const ent=[],sai=[];
+  C.forEach(c=>{(c.pagamentos||[]).forEach(p=>{if(String(p.em||'').startsWith(m))ent.push({data:p.em,desc:'Mensalidade · '+c.nome,cat:'Mensalidade',valor:+p.valor||0,auto:1})});
+    if(c.implStatus==='pago'&&+c.implantacao>0&&String(c.implData||'').startsWith(m))ent.push({data:c.implData,desc:'Implantação · '+c.nome,cat:'Implantação',valor:+c.implantacao,auto:1})});
+  F.forEach(f=>{if(f.tipo==='entrada'&&String(f.data||'').startsWith(m))ent.push({...f});
+    if(f.tipo==='saida'&&String(f.data||'').startsWith(m))sai.push({...f});
+    if(fixoVale(f,m))sai.push({...f,data:`${m}-${String(Math.min(+f.dia||1,28)).padStart(2,'0')}`,fixo:1})});
+  const s=a=>a.reduce((x,y)=>x+(+y.valor||0),0);ent.sort((a,b)=>String(b.data).localeCompare(a.data));sai.sort((a,b)=>String(b.data).localeCompare(a.data));
+  return {ent,sai,te:s(ent),ts:s(sai)}}
+function renderFin(){
+  const m=movMes(MES),saldo=m.te-m.ts;
+  const aReceber=C.filter(c=>String(c.vencimento||'').startsWith(MES)).reduce((x,c)=>x+(+c.mensalidade||0),0);
+  $('head').innerHTML=`Financeiro · <b>${esc(nomeMes(MES))}</b>`;
+  $('subh').textContent='Entradas vêm sozinhas do “Recebi o pagamento” e das implantações pagas. Saídas: custos fixos e gastos que você lança.';
+  $('kpis').innerHTML=[['Entrou',brl(m.te),''],['Saiu',brl(m.ts),m.ts?'al':''],['Saldo do mês',brl(saldo),'hl'],['A receber no mês',brl(aReceber),'']].map(([a,b,k])=>`<div class="kpi ${k}"><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
+  const cats={};m.sai.forEach(x=>{const k=x.cat||'Outros';cats[k]=(cats[k]||0)+(+x.valor||0)});const mx=Math.max(1,...Object.values(cats));
+  const linha=(x,sinal)=>`<div class="mv"><span class="dt">${esc(br(x.data).slice(0,5))}</span><span class="ds"><b>${esc(x.desc)}</b><small>${esc(x.cat||'')}${x.fixo?' · fixo mensal':''}${x.auto?' · automático':''}</small></span><span class="vl ${sinal}">${x.fixo&&!+x.valor?'<span style="color:var(--warn)">falta o valor</span>':(sinal==='s'?'−':'+')+' '+esc(brl(x.valor))}</span>${x.fid?`<button class="btn sm" type="button" data-fed="${esc(x.fid)}">Editar</button>`:'<span></span>'}</div>`;
+  const fixos=F.filter(f=>f.tipo==='fixo'&&!f.fim||f.tipo==='fixo'&&f.fim>=MES).sort((a,b)=>(+a.dia||0)-(+b.dia||0));
+  const temDas=F.some(f=>f.tipo==='fixo'&&/das/i.test(f.desc||'')&&!f.fim);
+  const hist=[...Array(6)].map((_,i)=>somaMes(MES,i-5)).map(k=>{const r=movMes(k);return{k,r}});const hm=Math.max(1,...hist.map(h=>Math.max(h.r.te,h.r.ts)));
+  $('list').innerHTML=`${finErro?`<p class="empty" style="color:var(--bad)">Sem permissão para ler o financeiro (${esc(finErro)}). Falta liberar a regra "financeiroLimaTech" no Firebase.</p>`:''}
+  <div class="finbar"><button class="btn sm" type="button" data-mes="-1">‹ ${esc(nomeMes(somaMes(MES,-1)))}</button><b>${esc(nomeMes(MES))}</b><button class="btn sm" type="button" data-mes="1">${esc(nomeMes(somaMes(MES,1)))} ›</button></div>
+  <div class="fin2">
+    <section class="box"><h3>Entradas <em>${esc(brl(m.te))}</em></h3>${m.ent.map(x=>linha(x,'e')).join('')||'<p class="pz">Nada entrou neste mês ainda.</p>'}</section>
+    <section class="box"><h3>Saídas <em>${esc(brl(m.ts))}</em></h3>${m.sai.map(x=>linha(x,'s')).join('')||'<p class="pz">Nenhum gasto neste mês.</p>'}
+      ${Object.keys(cats).length?`<div class="cats">${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${Math.round(v/mx*100)}%"></i><b>${esc(brl(v))}</b></div>`).join('')}</div>`:''}</section>
+  </div>
+  <section class="box"><h3>Custos fixos mensais <em>${esc(brl(fixos.filter(f=>fixoVale(f,MES)).reduce((x,f)=>x+(+f.valor||0),0)))}/mês</em></h3>
+    ${fixos.map(f=>`<div class="mv"><span class="dt">dia ${esc(f.dia||'—')}</span><span class="ds"><b>${esc(f.desc)}</b><small>${esc(f.cat||'')} · desde ${esc(nomeMes(f.inicio||MES))}${f.fim?' · até '+esc(nomeMes(f.fim)):''}</small></span><span class="vl s">${+f.valor?'− '+esc(brl(f.valor)):'<span style="color:var(--warn)">falta o valor</span>'}</span><button class="btn sm" type="button" data-fed="${esc(f.fid)}">Editar</button></div>`).join('')||'<p class="pz">Nenhum custo fixo ainda.</p>'}
+    <div class="acts" style="justify-content:flex-start;margin-top:10px">${temDas?'':'<button class="btn sm pri" type="button" data-fnovo="das">＋ DAS do MEI (CNPJ)</button>'}<button class="btn sm" type="button" data-fnovo="ferr">＋ Ferramenta mensal</button><button class="btn sm" type="button" data-fnovo="uber">＋ Gasto com Uber</button></div></section>
+  <section class="box"><h3>Últimos 6 meses</h3><div class="hist6">${hist.map(h=>{const sd=h.r.te-h.r.ts;return `<div><small>${esc(nomeMes(h.k).slice(0,3))}</small><span class="bars"><i class="e" style="height:${Math.round(h.r.te/hm*100)}%"></i><i class="s" style="height:${Math.round(h.r.ts/hm*100)}%"></i></span><b class="${sd<0?'neg':''}">${esc(brl(sd))}</b></div>`}).join('')}</div>
+    <p class="pz" style="margin-top:8px"><span style="color:var(--ok)">■</span> entrou · <span style="color:var(--bad)">■</span> saiu · valor = saldo do mês</p></section>`;
+}
+/* na primeira vez, já deixa o DAS do MEI cadastrado como custo fixo (dia 20; o valor o Lucas põe) */
+let finOk=false,cobOk=false,semFeita=false;
+async function semente(){if(!finOk||!cobOk||CFG.finSemente||semFeita)return;semFeita=true;
+  try{if(!F.some(f=>/\bdas\b/i.test(f.desc||'')))await db.collection('financeiroLimaTech').doc('das-mei').set({tipo:'fixo',desc:'DAS do MEI (CNPJ)',cat:'Impostos (CNPJ)',valor:0,dia:20,inicio:MES,criadoEm:hoje()});
+    await col.doc('_config').update({finSemente:true})}catch(x){}}
+let editF=null;
+function tipoF(){const t=$('fTipo').value;$('fDataL').hidden=t==='fixo';$('fDiaL').hidden=$('fIniL').hidden=t!=='fixo';
+  $('fNota').textContent=t==='fixo'?'Entra como saída todo mês, a partir do mês escolhido, até você parar.':t==='entrada'?'Mensalidades e implantações já entram sozinhas. Use só para outro dinheiro que entrou.':'Um gasto que aconteceu uma vez, no dia escolhido.'}
+$('fTipo').addEventListener('change',tipoF);
+function abreF(f,pre){editF=f||null;const p=pre||{};$('fT').textContent=f?'Editar lançamento':'Novo lançamento';
+  $('fTipo').value=f?.tipo||p.tipo||'saida';$('fTipo').disabled=!!f;$('fDesc').value=f?.desc||p.desc||'';$('fCat').value=f?.cat||p.cat||'';$('fVal').value=f?.valor??'';
+  $('fData').value=f?.data||(MES===hoje().slice(0,7)?hoje():MES+'-01');$('fDia').value=f?.dia||p.dia||'';$('fIni').value=f?.inicio||MES;
+  $('fDel').hidden=!f;$('fDel').textContent=f?.tipo==='fixo'?'Parar de cobrar':'Excluir';$('fDel').dataset.arm='';tipoF();$('ovF').classList.add('open');(p.desc?$('fVal'):$('fDesc')).focus()}
+$('fF').addEventListener('submit',async e=>{e.preventDefault();const t=$('fTipo').value;
+  const d={tipo:t,desc:$('fDesc').value.trim(),cat:$('fCat').value.trim()||(t==='entrada'?'Outros':'Outros'),valor:+$('fVal').value||0};
+  if(t==='fixo'){d.dia=Math.min(31,Math.max(1,+$('fDia').value||1));d.inicio=$('fIni').value||MES}else{d.data=$('fData').value||hoje();if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data)){toast('Escolha a data.');return}}
+  try{if(editF)await db.collection('financeiroLimaTech').doc(editF.fid).update(d);else await db.collection('financeiroLimaTech').add({...d,criadoEm:hoje()});$('ovF').classList.remove('open');toast('Lançamento salvo.')}
+  catch(err){toast('Não foi possível salvar ('+(err.code||'erro')+').')}});
+$('fDel').onclick=async()=>{const b=$('fDel');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=editF.tipo==='fixo'?'Confirmar: para depois deste mês':'Confirmar exclusão';return}
+  try{if(editF.tipo==='fixo'&&editF.inicio<MES)await db.collection('financeiroLimaTech').doc(editF.fid).update({fim:MES});else await db.collection('financeiroLimaTech').doc(editF.fid).delete();$('ovF').classList.remove('open');toast(editF.tipo==='fixo'?'Custo fixo parado.':'Lançamento excluído.')}catch(x){toast('Não foi possível.')}};
+document.addEventListener('click',e=>{const mb=e.target.closest('[data-mes]'),ed=e.target.closest('[data-fed]'),nv=e.target.closest('[data-fnovo]');
+  if(mb){MES=somaMes(MES,+mb.dataset.mes);render()}
+  if(ed){const f=F.find(x=>x.fid===ed.dataset.fed);if(f)abreF(f)}
+  if(nv){const P_={das:{tipo:'fixo',desc:'DAS do MEI (CNPJ)',cat:'Impostos (CNPJ)',dia:20},ferr:{tipo:'fixo',desc:'',cat:'Ferramentas'},uber:{tipo:'saida',desc:'Uber',cat:'Deslocamento'}}[nv.dataset.fnovo];abreF(null,P_)}});
 
 /* recibo de implantação (página contrato.html: o cliente assina pelo link) */
 function impLabel(){$('cImpDataL').firstChild.textContent=$('cImpSt').value==='pago'?'Pago em':'Vai pagar em'}
@@ -339,7 +434,7 @@ $('pList').addEventListener('click',e=>{if(e.target.closest('[data-rm]'))e.targe
 $('fP').addEventListener('submit',async e=>{e.preventDefault();
   const formas=[...$('pList').querySelectorAll('.fp')].map(r=>{const o={};r.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());return o}).filter(f=>f.chave||f.obs);
   const cfg={formas,recebedor:$('pRec').value.trim()||'Lima Tech',contato:$('pCon').value.trim()};
-  try{const b=db.batch();b.set(col.doc('_config'),{...cfg,cnpj:$('pCnpj').value.trim()});C.forEach(c=>b.update(col.doc(c.id),cfg));await b.commit();$('ovP').classList.remove('open');toast('Formas de pagamento salvas para todos os clientes.')}
+  try{const b=db.batch();b.set(col.doc('_config'),{...cfg,cnpj:$('pCnpj').value.trim(),finSemente:!!CFG.finSemente});C.forEach(c=>b.update(col.doc(c.id),cfg));await b.commit();$('ovP').classList.remove('open');toast('Formas de pagamento salvas para todos os clientes.')}
   catch(err){toast('Não foi possível salvar ('+(err.code||'erro')+').')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'))});
 setInterval(render,60000);
