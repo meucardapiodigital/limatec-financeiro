@@ -240,8 +240,8 @@ function render(){
   const has=c=>!q||(c.nome+' '+c.id+' '+(c.tel||'')).toLowerCase().includes(q);
   if(TAB==='pro'){
     $('list').innerHTML=P.filter(has).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR')).map(c=>`<article class="card">
-      <div class="nm">${logo(c)}<div><h3>${esc(c.nome)}</h3><span class="st av">Em análise</span></div></div>
-      <div class="pz">${c.tel?`<div>WhatsApp <b>${esc(c.tel)}</b></div>`:''}${c.mensalidade?`<div>Proposta <b>${esc(brl(c.mensalidade))}</b>/mês</div>`:''}${c.link?`<div><a href="${esc(/^https?:/.test(c.link)?c.link:'https://'+c.link)}" target="_blank" rel="noopener" style="color:var(--pl)">Ver demonstração ↗</a></div>`:''}${c.obs?`<div>${esc(c.obs)}</div>`:''}</div>
+      <div class="nm">${logo(c)}<div><h3>${esc(c.nome)}</h3>${slug(c.link)?`<div class="id"><a href="https://meucardapiodigital.github.io/${esc(slug(c.link))}/painel.html" target="_blank" rel="noopener" style="color:var(--pl)">Painel ↗</a> · <a href="https://meucardapiodigital.github.io/${esc(slug(c.link))}/" target="_blank" rel="noopener" style="color:var(--pl)">Cardápio ↗</a></div>`:''}<span class="st av">Em análise</span></div></div>
+      <div class="pz">${c.tel?`<div>WhatsApp <b>${esc(c.tel)}</b></div>`:''}${c.mensalidade?`<div>Proposta <b>${esc(brl(c.mensalidade))}</b>/mês</div>`:''}${c.link&&!slug(c.link)?`<div><a href="${esc(/^https?:/.test(c.link)?c.link:'https://'+c.link)}" target="_blank" rel="noopener" style="color:var(--pl)">Ver demonstração ↗</a></div>`:''}${c.obs?`<div>${esc(c.obs)}</div>`:''}</div>
       <div class="acts"><button class="btn sm ok" type="button" data-fch="${esc(c.id)}">Fechar contrato →</button><button class="btn sm" type="button" data-edp="${esc(c.id)}">Editar</button></div></article>`).join('')||`<p class="empty">${q?'Nada encontrado':'Nenhum cliente em prospecção. Toque em “＋ Prospecção”.'}</p>`;
     return }
   const L=C.filter(has).sort((a,b)=>situ(b).o-situ(a).o||String(a.vencimento).localeCompare(b.vencimento));
